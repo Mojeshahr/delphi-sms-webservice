@@ -43,12 +43,32 @@ begin
     Answer := Client.Post(
       'https://www.payam-resan.com/api/V3/GetInbox',
       Body, nil,
-      [TNameValuePair.Create('Content-Type', 'application/json; charset=utf-8')]);
+      [TNameValuePair.Create('Content-Type', 'application/json; charset=utf-8'),
+       TNameValuePair.Create('source-app', 'fsc-delphi')]);
   finally
     Body.Free;
   end;
 
   Response := TJSONObject.ParseJSONValue(Answer.ContentAsString(TEncoding.UTF8));
+
+  if Response = nil then
+  begin
+    Writeln('پاسخ JSON معتبر نیست.');
+    Halt(1);
+  end;
+  if (Response.GetValue('Success') = nil) or
+     (Response.GetValue('ErrorCode') = nil) or
+     (Response.GetValue('Error') = nil) then
+  begin
+    Writeln('ساختار پاسخ وب‌سرویس معتبر نیست.');
+    Halt(1);
+  end;
+  if not (SameText(Response.GetValue('Success').ToJSON, 'true') or
+          SameText(Response.GetValue('Success').ToJSON, 'false')) then
+  begin
+    Writeln('ساختار پاسخ وب‌سرویس معتبر نیست.');
+    Halt(1);
+  end;
 
   if not SameText(Response.GetValue('Success').Value, 'true') then
   begin
@@ -57,6 +77,7 @@ begin
     Halt(1);
   end;
 
+  // پیام‌های برگشتی از صندوق حذف می‌شوند؛ در همین اجرا آن‌ها را ذخیره کنید.
   Messages := Response.GetValue('Result').AsArray;
   for Index := 0 to Messages.Count - 1 do
   begin

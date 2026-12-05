@@ -25,6 +25,7 @@ type
   public
     ContentType: string;
     Charset: string;
+    CustomHeaders: TStringList;
   end;
 
   TIdHTTP = class(TComponent)
@@ -53,12 +54,14 @@ begin
   inherited Create(AOwner);
   FClient := TFPHTTPClient.Create(nil);
   FRequest := TIdRequest.Create;
+  FRequest.CustomHeaders := TStringList.Create;
   FConnectTimeout := 30000;
   FReadTimeout := 30000;
 end;
 
 destructor TIdHTTP.Destroy;
 begin
+  FRequest.CustomHeaders.Free;
   FRequest.Free;
   FClient.Free;
   inherited Destroy;
@@ -67,8 +70,12 @@ end;
 procedure TIdHTTP.Prepare;
 var
   header: string;
+  Index: Integer;
 begin
   FClient.RequestHeaders.Clear;
+  for Index := 0 to FRequest.CustomHeaders.Count - 1 do
+    FClient.AddHeader(FRequest.CustomHeaders.Names[Index],
+      FRequest.CustomHeaders.ValueFromIndex[Index]);
   if FRequest.ContentType <> '' then
   begin
     header := FRequest.ContentType;

@@ -39,6 +39,7 @@ begin
   Http.IOHandler := Ssl;
   Http.ConnectTimeout := 30000;
   Http.ReadTimeout := 30000;
+  Http.Request.CustomHeaders.Values['source-app'] := 'fsc-delphi';
   Http.Request.ContentType := 'application/json';
   Http.Request.Charset := 'utf-8';
 
@@ -51,6 +52,25 @@ begin
 
   Response := TJSONObject.ParseJSONValue(Answer);
 
+  if Response = nil then
+  begin
+    Writeln('پاسخ JSON معتبر نیست.');
+    Halt(1);
+  end;
+  if (Response.GetValue('Success') = nil) or
+     (Response.GetValue('ErrorCode') = nil) or
+     (Response.GetValue('Error') = nil) then
+  begin
+    Writeln('ساختار پاسخ وب‌سرویس معتبر نیست.');
+    Halt(1);
+  end;
+  if not (SameText(Response.GetValue('Success').ToJSON, 'true') or
+          SameText(Response.GetValue('Success').ToJSON, 'false')) then
+  begin
+    Writeln('ساختار پاسخ وب‌سرویس معتبر نیست.');
+    Halt(1);
+  end;
+
   if not SameText(Response.GetValue('Success').Value, 'true') then
   begin
     Writeln('ناموفق. کد ', Response.GetValue('ErrorCode').Value,
@@ -58,6 +78,7 @@ begin
     Halt(1);
   end;
 
+  // پیام‌های برگشتی از صندوق حذف می‌شوند؛ در همین اجرا آن‌ها را ذخیره کنید.
   Messages := Response.GetValue('Result').AsArray;
   for Index := 0 to Messages.Count - 1 do
   begin
