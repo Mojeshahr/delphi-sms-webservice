@@ -9,14 +9,18 @@ not about using the service. The Persian documentation is in the two READMEs.
 
 ## The idea
 
+V4 is recommended for new integrations; start with
+[examples/v4/](../examples/v4/) or [examples/v4-indy/](../examples/v4-indy/).
+The harness also checks V3 examples for compatibility with existing applications.
+
 Free Pascal understands Delphi syntax in `-Mdelphi` mode, but it does not ship
 Delphi's RTL. The units the examples import, `System.Net.HttpClient`,
 `System.JSON`, `System.NetEncoding` and Indy's `IdHTTP`, do not exist there.
 
 So `fpc-shims/` provides units with **those exact names**, implementing the
 subset the examples use, on top of Free Pascal's own `fphttpclient` and
-`fpjson`. The example files themselves are compiled **unchanged**. The file you
-hand to RAD Studio is the file that is compiled and run here.
+`fpjson`. Tests compile temporary copies of the examples, redirecting only the
+service URL to a local HTTP server. The remaining example code is unchanged.
 
 ## What is checked
 
@@ -55,7 +59,7 @@ smoothed over. `THTTPClient.Create` is declared as a `class function`, not a
 constructor, because that is what Delphi declares. An example written against a
 constructor would compile here and break there.
 
-## Four real defects this harness caught
+## Earlier V3 harness findings
 
 It is worth recording that this was not a formality.
 

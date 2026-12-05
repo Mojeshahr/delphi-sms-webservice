@@ -3,8 +3,22 @@
 Maintainer notes for this repository: the rules that keep the examples
 consistent with the other language repositories and with the documentation site.
 
-If you came here to integrate the service into your own project, read
-`AGENTS.md` instead. This file is about changing the examples, not using them.
+For a new integration, start with the V4 examples in [README.md](README.md)
+or [README.en.md](README.en.md). This file is about changing the examples.
+
+## Recommended API version: V4
+
+V4 is the primary version for new integrations. Quick starts, method selection,
+request and response examples, and integration guidance use V4. Keep both
+READMEs in step, with the complete V4 method table first and a separate,
+complete V3 table in the compatibility section.
+
+Use [examples/v4/](examples/v4/) as the default implementation and
+[examples/v4-indy/](examples/v4-indy/) for applications already using Indy.
+Preserve V3 examples for existing integrations and label V3-specific behavior
+as compatibility guidance. The full method lists are in the
+[V4 table](README.en.md#the-v4-methods-recommended) and
+[V3 table](README.en.md#the-v3-methods).
 
 ## Rule one: no dependencies
 
@@ -17,17 +31,17 @@ The same rule rules out helpers from this repository. There is no shared client
 unit here and there should not be one: a function defined in `utils/` means
 nothing to somebody reading the file on the documentation site.
 
-## Rule two: two sets, and they stay in step
+## Rule two: two HTTP variants per version
 
-`examples/v3/` uses `THTTPClient` from the RTL. `examples/v3-indy/` uses Indy's
-`TIdHTTP`, for projects whose network layer already runs on Indy.
+V4 is the recommended version: [examples/v4/](examples/v4/) uses `THTTPClient`
+and [examples/v4-indy/](examples/v4-indy/) uses `TIdHTTP`. Both have 26 operations.
+The V3 compatibility sets, [examples/v3/](examples/v3/) and
+[examples/v3-indy/](examples/v3-indy/), each have 13 operations.
 
-Both sets carry the same thirteen file names. A change to a method's payload,
-field names or output belongs in both files or in neither. The Indy header
-comment deliberately points at the main set rather than repeating the whole
-explanation, so the long-form description exists once.
+Within each version, both HTTP sets carry the same file names. A change to a
+method's payload, field names or output belongs in both variants.
 
-Only the HTTP call differs. The JSON building and reading, the `Success` check
+Only the HTTP call differs. The JSON building and reading, the success check
 and the printed output are identical on purpose.
 
 ## Rule three: the file name and the program name differ
@@ -47,24 +61,26 @@ people who have never seen this repository.
 Two consequences:
 
 - **Full-line comments are stripped** when the region is lifted. Anything the
-  reader must see has to be code. The `Success` check is an `if`, not a note.
+  reader must see has to be code. The success check is an `if`, not a note.
 - The file name matches the reference page slug exactly. A path with two
   variants gets two files, the plain name for `POST` and a `-get` suffix for
   `GET`.
 
-The full contract lives in the `handbook` repository, section `docs-site`, file
-`code-samples.md`.
+The API reference is available at [docs.payam-resan.com](https://docs.payam-resan.com).
 
-## Rule five: check Success, never the status code
+## Rule five: check the response envelope
 
-The service answers `200` to everything, including a wrong key and an empty
-account, so `Answer.StatusCode` proves nothing:
+V4 uses `success`, `errorCode`, `error`, `moreInfo` and `result`. Validate the
+JSON envelope before reading fields; HTTP `429` and server errors can lack it.
+HTTP `200` alone does not establish success. Each V4 operation documents `200`,
+`429` and `default` responses; `default` describes other HTTP errors rather than
+a numeric status code. Read `moreInfo` when present on an API failure.
 
 ```pascal
-if not SameText(Response.GetValue('Success').Value, 'true') then
+if not SameText(Response.GetValue('success').Value, 'true') then
 begin
-  Writeln('ناموفق. کد ', Response.GetValue('ErrorCode').Value,
-          ': ', Response.GetValue('Error').Value);
+  Writeln('ناموفق. کد ', Response.GetValue('errorCode').Value,
+          ': ', Response.GetValue('error').Value);
   Halt(1);
 end;
 ```
@@ -84,6 +100,25 @@ Leave the encoding off and the Persian text goes out in the default Windows
 codepage, so the message arrives as question marks. This is the single most
 likely thing to be dropped when someone adapts an example.
 
+## V4 request and response fields
+
+V4 POST fields use lower camel case; the two template GET variants use
+`ApiKey`, `TemplateKey`, `Destination`, `P1`–`P10` or `P`. V4 IDs are strings;
+phone numbers and sender lines are JSON numbers built with `Int64`. V4 money
+is in rials, and scheduled times use Tehran local time without `Z` or an offset.
+`Send` and `SendBulk` both use POST; their request and response schemas match.
+Start a connection check with `GetAccountInfo`; use `GetToken` to list templates.
+
+```bat
+set PAYAM_RESAN_API_KEY=123456-XXXXXXXXXXXXXXX
+dcc32 examples\v4\get-account-info.dpr
+get-account-info.exe
+```
+
+Every request includes the header `source-app: fsc-delphi`.
+Keep it on GET requests too. Keep each example self-contained and use the
+existing HTTP, UTF-8 stream and JSON patterns.
+
 ## Rule seven: a version is a folder
 
 A new service version means a new `examples/v<n>/`. No file inside an existing
@@ -100,27 +135,44 @@ Example numbers are `9121112222` upward and the example key is
 
 | Path | What it holds |
 |---|---|
-| `examples/v3/` | one self-contained file per operation, using `THTTPClient` |
-| `examples/v3-indy/` | the same with `TIdHTTP` |
-| `testing/` | the Linux build harness, and what it does and does not prove |
-| `.env.example` | the environment variables the examples read |
+| [examples/v4/](examples/v4/) | 26 standalone V4 operations using `THTTPClient` (recommended) |
+| [examples/v4-indy/](examples/v4-indy/) | the same V4 operations using `TIdHTTP` |
+| [examples/v3/](examples/v3/) | V3 compatibility operations using `THTTPClient` |
+| [examples/v3-indy/](examples/v3-indy/) | the same with `TIdHTTP` |
+| [testing/](testing/) | the Linux build harness, and what it does and does not prove |
+| [.env.example](.env.example) | the environment variables the examples read |
 
 ## Before every commit
 
 ```bash
-docker run --rm -v "$PWD:/w:ro" -v "$PWD/testing/fpc-shims:/shims:ro" \
+docker run --rm -v "$PWD:/w:ro" \
   -w /w fpc-check bash testing/run.sh
-docker run --rm -v "$PWD:/w:ro" -v "$PWD/testing/fpc-shims:/shims:ro" \
+docker run --rm -v "$PWD:/w:ro" \
   -w /w fpc-check bash testing/run-indy.sh
-docker run --rm -v "$PWD:/w:ro" -v "$PWD/testing/fpc-shims:/shims:ro" \
+docker run --rm -v "$PWD:/w:ro" \
   -w /w fpc-check bash testing/run-failure.sh
+docker run --rm -v "$PWD:/w:ro" \
+  -w /w fpc-check bash testing/run-response-checks.sh
 ```
 
-Read `testing/README.md` first. That harness is not a real Delphi build, and
-the difference matters when judging what a green run means.
+Read [testing/README.md](testing/README.md) first. That harness is not a real
+Delphi build, and the difference matters when judging what a green run means.
 
-Point the examples at `api/V3SandBox/` before running one for real, so no
-message goes out.
+For V4 sandbox calls use `https://www.payam-resan.com/uapi/v4/sandbox`;
+`SendMultiple` is unavailable there. The local stub never contacts the service.
+
+## V3 compatibility and reference
+
+V3 keeps its existing endpoints, PascalCase JSON fields (`ApiKey`, `Success`,
+`ErrorCode`, `Error`, `Result`) and numeric IDs. Keep using `Int64` for outbound
+IDs and phone numbers in these examples. V3 `Send` uses GET and a comma-separated
+recipient string; this does not describe V4 `Send`.
+
+Normal V3 operations document HTTP `200`; both `SendTokenSingleConcatParam`
+variants also document `429` and `default`, whose replies may lack the envelope.
+The V3 sandbox base is `https://www.payam-resan.com/api/V3SandBox`, where
+`TokenList` is unavailable. Unlike V4's read marking, V3 `GetInbox` permanently
+removes the returned messages and spells the sender field `Form`.
 
 ## Git
 
