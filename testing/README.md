@@ -22,14 +22,22 @@ hand to RAD Studio is the file that is compiled and run here.
 
 | | |
 |---|---|
-| Every file compiles | 26 of 26, both sets |
-| Every file runs against a stub that answers like the service | 26 of 26 |
-| Every file stops on a `200` carrying `Success: false` | 26 of 26, exit code 1 |
-| Request bodies | Persian intact, nested arrays real, numbers not strings |
-| `Send` query string | percent-encoded exactly once |
+| Every file compiles | 78 files: 26 V4 and 13 V3 operations, each in RTL and Indy |
+| Every file runs against a local stub | 78 of 78 |
+| API failures stop the program | V4 `success: false` and V3 `Success: false`, exit code 1 |
+| Request bodies and queries | Compared with [requests.json](requests.json), including names, JSON types, Persian text and array contents |
+| Source header | Every request must send `source-app: fsc-delphi` |
+| Query encoding | Values must decode exactly once to the expected text |
+| Invalid replies | Invalid JSON, absent envelope and string-valued success must exit 1 |
+| V4 result validation | A null result on success must exit 1 |
+| Phonebook row errors | Both contact-write examples stop on nonempty `errors`, even with `success: true` |
 
-The stub is `stub.pas`, a small HTTP server that answers each method with the
-shape the real service returns, and logs what it received.
+The stub is [stub.pas](stub.pas), a small HTTP server that answers each method
+with the documented response shape and logs what it received. The request
+fixtures use only sample credentials and numbers. No service request is made.
+V4 responses exercise string IDs, nullable fields, delivery rejection reasons,
+campaign pages and phonebook counts. Keep request fixtures in step with any
+intentional changes to sample values.
 
 ## What is not checked, and why it matters
 
@@ -74,12 +82,22 @@ WORKDIR /w
 DOCKER
 
 docker run --rm \
-  -v "$PWD:/w:ro" -v "$PWD/testing/fpc-shims:/shims:ro" \
+  -v "$PWD:/w:ro" \
   -w /w fpc-check bash testing/run.sh
+docker run --rm -v "$PWD:/w:ro" \
+  -w /w fpc-check bash testing/run-indy.sh
+docker run --rm -v "$PWD:/w:ro" \
+  -w /w fpc-check bash testing/run-failure.sh
+docker run --rm -v "$PWD:/w:ro" \
+  -w /w fpc-check bash testing/run-response-checks.sh
 ```
 
 `-Fcutf8` is not optional: without it the compiler reads the Persian string
 literals in the wrong encoding.
+
+Run the scripts one at a time from the repository root. They use the same local
+port and temporary build directories. With Free Pascal and the RTL, base and FCL
+units already installed, the same scripts can be run directly with Bash.
 
 ## The one artefact to ignore
 

@@ -1,0 +1,322 @@
+{
+    "POST /uapi/v4/campaign/draft/finalize": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "campaignId": "520000000000000001"
+    },
+    "POST /uapi/v4/campaign/draft": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "title": "کمپین نمونه",
+        "note": "نمونه اتصال Delphi",
+        "sender": 30004040,
+        "text": "سفارش شما ثبت شد.",
+        "sendTime": null,
+        "recipients": [
+            9121112222
+        ],
+        "phoneBookGroupIds": []
+    },
+    "POST /uapi/v4/campaign/get": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "campaignId": "520000000000000001"
+    },
+    "POST /uapi/v4/campaign/recipients": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "campaignId": "520000000000000001",
+        "page": 1
+    },
+    "POST /uapi/v4/campaign/search": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "titleContains": null,
+        "noteContains": null,
+        "state": null,
+        "createdFrom": null,
+        "createdTo": null,
+        "page": 1
+    },
+    "POST /uapi/v4/campaign/submit": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "title": "کمپین نمونه",
+        "note": "نمونه اتصال Delphi",
+        "sender": 30004040,
+        "text": "سفارش شما ثبت شد.",
+        "sendTime": null,
+        "recipients": [
+            9121112222
+        ],
+        "phoneBookGroupIds": []
+    },
+    "POST /uapi/v4/GetAccountInfo": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX"
+    },
+    "POST /uapi/v4/GetInbox": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX"
+    },
+    "POST /uapi/v4/GetToken": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX"
+    },
+    "POST /uapi/v4/phonebook/contacts/remove": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "groupId": "530000000000000001",
+        "mobiles": [
+            9121112222
+        ]
+    },
+    "POST /uapi/v4/phonebook/contacts": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "groupId": "530000000000000001",
+        "contacts": [
+            {
+                "mobile": 9121112222,
+                "firstName": "علی",
+                "lastName": "احمدی"
+            }
+        ]
+    },
+    "POST /uapi/v4/phonebook/group-with-contacts": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "name": "مشتریان نمونه",
+        "contacts": [
+            {
+                "mobile": 9121112222,
+                "firstName": "علی",
+                "lastName": "احمدی"
+            }
+        ]
+    },
+    "POST /uapi/v4/phonebook/group": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "name": "مشتریان نمونه",
+        "note": "نمونه اتصال Delphi",
+        "iconKey": null
+    },
+    "POST /uapi/v4/phonebook/groups": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX"
+    },
+    "POST /uapi/v4/SendBulk": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "sender": 30004040,
+        "text": "سفارش شما ثبت شد.",
+        "recipients": [
+            {
+                "destination": 9121112222,
+                "userTraceId": "1001"
+            },
+            {
+                "destination": 9121113333,
+                "userTraceId": "1002"
+            }
+        ],
+        "sendTime": null
+    },
+    "POST /uapi/v4/SendMultiple": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "recipients": [
+            {
+                "sender": 30004040,
+                "destination": 9121112222,
+                "text": "آقای محمدی، سفارش شما ارسال شد.",
+                "userTraceId": "1001"
+            },
+            {
+                "sender": 30004040,
+                "destination": 9121113333,
+                "text": "خانم رضایی، سفارش شما ارسال شد.",
+                "userTraceId": "1002"
+            }
+        ]
+    },
+    "POST /uapi/v4/SendOtp": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "destination": 9121112222,
+        "code": "123456",
+        "userTraceId": "1001"
+    },
+    "POST /uapi/v4/SendTokenMulti": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "templateKey": "verifycode",
+        "recipients": [
+            {
+                "destination": 9121112222,
+                "userTraceId": "1001",
+                "parameters": [
+                    "123456"
+                ]
+            },
+            {
+                "destination": 9121113333,
+                "userTraceId": "1002",
+                "parameters": [
+                    "654321"
+                ]
+            }
+        ]
+    },
+    "GET /uapi/v4/SendTokenSingleConcatParam": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "verifycode",
+        "Destination": "9121112222",
+        "P": "123456"
+    },
+    "POST /uapi/v4/SendTokenSingleConcatParam": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "templateKey": "verifycode",
+        "destination": 9121112222,
+        "p": "123456"
+    },
+    "GET /uapi/v4/SendTokenSingle": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "verifycode",
+        "Destination": "9121112222",
+        "P1": "123456"
+    },
+    "POST /uapi/v4/SendTokenSingle": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "templateKey": "verifycode",
+        "destination": 9121112222,
+        "p1": "123456"
+    },
+    "POST /uapi/v4/SendVoiceOtp": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "destination": 9121112222,
+        "code": "123456",
+        "userTraceId": "1001",
+        "repeat": false
+    },
+    "POST /uapi/v4/Send": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "sender": 30004040,
+        "text": "سفارش شما ثبت شد.",
+        "recipients": [
+            {
+                "destination": 9121112222,
+                "userTraceId": "1001"
+            },
+            {
+                "destination": 9121113333,
+                "userTraceId": "1002"
+            }
+        ],
+        "sendTime": null
+    },
+    "POST /uapi/v4/StatusById": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "ids": [
+            "516000000000000001",
+            "516000000000000002"
+        ]
+    },
+    "POST /uapi/v4/StatusByUserTraceId": {
+        "apiKey": "123456-XXXXXXXXXXXXXXX",
+        "userTraceIds": [
+            "1001",
+            "1002"
+        ]
+    },
+    "POST /api/V3/AccountInfo": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX"
+    },
+    "POST /api/V3/GetInbox": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX"
+    },
+    "POST /api/V3/SendBulk": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "Sender": 30004040,
+        "Text": "سفارش شما ثبت شد.",
+        "Recipients": [
+            {
+                "Destination": 9121112222,
+                "UserTraceId": 1001
+            },
+            {
+                "Destination": 9121113333,
+                "UserTraceId": 1002
+            }
+        ]
+    },
+    "POST /api/V3/SendMultiple": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "Recipients": [
+            {
+                "Sender": 30004040,
+                "Destination": 9121112222,
+                "Text": "آقای محمدی، سفارش شما ارسال شد.",
+                "UserTraceId": 1001
+            },
+            {
+                "Sender": 30004040,
+                "Destination": 9121113333,
+                "Text": "خانم رضایی، سفارش شما ارسال شد.",
+                "UserTraceId": 1002
+            }
+        ]
+    },
+    "POST /api/V3/SendTokenMulti": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "postcode",
+        "Recipients": [
+            {
+                "Destination": 9121112222,
+                "UserTraceId": 1001,
+                "Parameters": [
+                    "BARCODE-AAA",
+                    "شیراز"
+                ]
+            },
+            {
+                "Destination": 9121113333,
+                "UserTraceId": 1002,
+                "Parameters": [
+                    "BARCODE-BBB",
+                    "تبریز"
+                ]
+            }
+        ]
+    },
+    "GET /api/V3/SendTokenSingleConcatParam": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "postcode",
+        "Destination": "9121112222",
+        "p": "BARCODE-AAA;شیراز"
+    },
+    "POST /api/V3/SendTokenSingleConcatParam": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "postcode",
+        "Destination": 9121112222,
+        "p": "BARCODE-AAA;شیراز"
+    },
+    "GET /api/V3/SendTokenSingle": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "verifycode",
+        "Destination": "9121112222",
+        "p1": "123456"
+    },
+    "POST /api/V3/SendTokenSingle": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "TemplateKey": "verifycode",
+        "Destination": 9121112222,
+        "p1": "123456"
+    },
+    "GET /api/V3/Send": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "Sender": "30004040",
+        "Text": "کد تأیید شما ۱۲۳۴۵۶ است",
+        "Recipients": "9121112222,9121113333"
+    },
+    "POST /api/V3/StatusById": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "Ids": [
+            9903211,
+            9903212
+        ]
+    },
+    "POST /api/V3/StatusByUserTraceId": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX",
+        "UserTraceIds": [
+            1001,
+            1002
+        ]
+    },
+    "POST /api/V3/TokenList": {
+        "ApiKey": "123456-XXXXXXXXXXXXXXX"
+    }
+}

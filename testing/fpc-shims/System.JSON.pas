@@ -67,6 +67,16 @@ type
     procedure AddPair(const AName: string; AValue: TJSONValue); overload;
   end;
 
+  TJSONNull = class(TJSONValue)
+  public
+    constructor Create; overload;
+  end;
+
+  TJSONFalse = class(TJSONValue)
+  public
+    constructor Create; overload;
+  end;
+
 implementation
 
 var
@@ -82,6 +92,10 @@ begin
     Exit(nil);
   if AData.JSONType = jtArray then
     Result := TJSONArray.Create(AData, False)
+  else if AData.JSONType = jtObject then
+    Result := TJSONObject.Create(AData, False)
+  else if AData.JSONType = jtNull then
+    Result := TJSONNull.Create(AData, False)
   else
     Result := TJSONValue.Create(AData, False);
   Tracked.Add(Result);
@@ -197,8 +211,24 @@ end;
 
 class function TJSONObject.ParseJSONValue(const AText: string): TJSONValue;
 begin
-  Result := TJSONValue.Create(GetJSON(AText), True);
-  Tracked.Add(Result);
+  try
+    Result := Wrap(GetJSON(AText));
+    Result.FOwned := True;
+  except
+    Result := nil;
+  end;
+end;
+
+constructor TJSONNull.Create;
+begin
+  inherited Create(fpjson.TJSONNull.Create, True);
+  Tracked.Add(Self);
+end;
+
+constructor TJSONFalse.Create;
+begin
+  inherited Create(fpjson.TJSONBoolean.Create(False), True);
+  Tracked.Add(Self);
 end;
 
 procedure TJSONObject.AddPair(const AName, AValue: string);
